@@ -1,29 +1,45 @@
 import Navbar from './components/Navbar.jsx';
-import Hero from './components/Hero.jsx';
-import Detectors from './components/Detectors.jsx';
-import ReportSection from './components/ReportSection.jsx';
-import HowItWorks from './components/HowItWorks.jsx';
-import Sectors from './components/Sectors.jsx';
-import Faq from './components/Faq.jsx';
-import Cta from './components/Cta.jsx';
 import Footer from './components/Footer.jsx';
+import HomePage from './pages/HomePage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import SignupPage from './pages/SignupPage.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { NavigationProvider, useNavigation } from './context/NavigationContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 
-export default function App() {
+const PAGES = {
+  '/': HomePage,
+  '/about': AboutPage,
+  '/contact': ContactPage,
+  '/login': LoginPage,
+  '/signup': SignupPage,
+};
+
+function AppShell() {
+  const { route } = useNavigation();
+  const ActivePage = PAGES[route] ?? HomePage;
+
   return (
     <div id="top">
       <Navbar />
-
       <main>
-        <Hero />
-        <Detectors />
-        <ReportSection />
-        <HowItWorks />
-        <Sectors />
-        <Faq />
-        <Cta />
+        <ActivePage />
       </main>
-
       <Footer />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <NavigationProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </NavigationProvider>
+    </ThemeProvider>
   );
 }

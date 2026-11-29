@@ -1,19 +1,20 @@
-// Scroll without changing the URL hash, so the single-file preview behaves too.
-const go = (id) => (e) => {
-  e.preventDefault();
-  document.getElementById(id)?.scrollIntoView();
-};
+import { useNavigation } from '../context/NavigationContext.jsx';
 
-export default function Anchor({ to, children, onClick, ...rest }) {
+export default function Anchor({ to, route, children, onClick, ...rest }) {
+  const { navigate, goToSection } = useNavigation();
+
+  const handleClick = (e) => {
+    e.preventDefault();
+    if (route) {
+      navigate(route);
+    } else if (to) {
+      goToSection(to);
+    }
+    onClick?.(e);
+  };
+
   return (
-    <a
-      href={`#${to}`}
-      onClick={(e) => {
-        go(to)(e);
-        onClick?.();
-      }}
-      {...rest}
-    >
+    <a href={route || `#${to}`} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

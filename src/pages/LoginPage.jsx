@@ -1,0 +1,14 @@
+import AuthLayout from '../components/auth/AuthLayout.jsx';
+import LoginForm from '../components/auth/LoginForm.jsx';
+
+export default function LoginPage() {
+  return (
+    <AuthLayout
+      eyebrow="Account Access"
+      title="Welcome back."
+      subtitle="Sign in to run multi-modal checks and keep your verification workflow organized."
+    >
+      <LoginForm />
+    </AuthLayout>
+  );
+}

@@ -1,9 +1,9 @@
 import { Shield } from 'lucide-react';
 import Anchor from './Anchor.jsx';
 
-export default function Brand() {
+export default function Brand({ onClick }) {
   return (
-    <Anchor to="top" className="brand">
+    <Anchor route="/" className="brand" onClick={onClick}>
       <span><Shield size={19} /></span> DeepGuard AI
     </Anchor>
   );

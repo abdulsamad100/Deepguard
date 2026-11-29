@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 // Dithered "signal dome": ordered-dither dots, with waveforms inside and a slow scan beam.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 export default function Dome() {
   const ref = useRef(null);
+  const { colors } = useTheme();
+  const paletteRef = useRef(colors);
+  paletteRef.current = colors;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -15,6 +19,7 @@ export default function Dome() {
 
     const draw = (time) => {
       const t = time / 1000;
+      const palette = paletteRef.current;
       ctx.clearRect(0, 0, w, h);
       const cx = w / 2, rx = Math.min(w * 0.49, 640), ry = h * 0.96;
       const beam = still ? -2 : ((t * 0.18) % 1.6) * 2 - 1.3;
@@ -31,7 +36,12 @@ export default function Dome() {
           const scan = Math.max(0, 1 - Math.abs(nx - beam) * 14) * 0.5;
           const v = Math.max(rim, fill, glow) + scan;
           if (v <= BAYER[(i % 4) + (j % 4) * 4]) continue;
-          ctx.fillStyle = scan > 0.15 || v > 0.9 ? '#a5f3fc' : nx < 0 ? '#1fa8c9' : '#6366f1';
+          ctx.fillStyle =
+            scan > 0.15 || v > 0.9
+              ? palette.domeHighlight
+              : nx < 0
+                ? palette.domeLeft
+                : palette.domeRight;
           ctx.fillRect(x, y, 3, 3);
         }
       }
@@ -54,7 +64,7 @@ export default function Dome() {
     io.observe(canvas);
     if (!still) raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
-  }, []);
+  }, [colors.domeHighlight, colors.domeLeft, colors.domeRight]);
 
   return <canvas ref={ref} className="dome" aria-hidden="true" />;
 }
