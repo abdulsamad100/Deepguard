@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useApi } from './ApiContext.jsx';
+import { useToast } from './ToastContext.jsx';
 
 const USERS_KEY = 'deepguard-demo-users';
 const SESSION_KEY = 'deepguard-demo-session';
@@ -37,6 +38,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const { loginViaApi, signupViaApi } = useApi();
+  const { notify } = useToast();
   const [user, setUser] = useState(() => readJson(SESSION_KEY, null));
 
   const signup = useCallback(
@@ -57,6 +59,7 @@ export function AuthProvider({ children }) {
         });
         writeJson(SESSION_KEY, session);
         setUser(session);
+        notify(`Welcome, ${session.name}`, { tone: 'success' });
         return session;
       }
 
@@ -83,9 +86,10 @@ export function AuthProvider({ children }) {
       };
       writeJson(SESSION_KEY, session);
       setUser(session);
+      notify(`Account created — welcome, ${session.name}`, { tone: 'success' });
       return session;
     },
-    [signupViaApi]
+    [signupViaApi, notify]
   );
 
   const login = useCallback(
@@ -97,6 +101,7 @@ export function AuthProvider({ children }) {
         const session = normalizeRemoteSession(remote, { email: normalizedEmail });
         writeJson(SESSION_KEY, session);
         setUser(session);
+        notify(`Signed in as ${session.name}`, { tone: 'success' });
         return session;
       }
 
@@ -114,15 +119,17 @@ export function AuthProvider({ children }) {
       };
       writeJson(SESSION_KEY, session);
       setUser(session);
+      notify(`Signed in as ${session.name}`, { tone: 'success' });
       return session;
     },
-    [loginViaApi]
+    [loginViaApi, notify]
   );
 
   const logout = useCallback(() => {
     writeJson(SESSION_KEY, null);
     setUser(null);
-  }, []);
+    notify('Signed out');
+  }, [notify]);
 
   const value = useMemo(
     () => ({

@@ -8,6 +8,7 @@ export default function Footer() {
         <Brand />
         <nav className="footer-links" aria-label="Footer navigation">
           <Anchor route="/">Home</Anchor>
+          <Anchor route="/projects">Projects</Anchor>
           <Anchor route="/about">About Us</Anchor>
           <Anchor route="/contact">Contact Us</Anchor>
           <Anchor route="/login">Log in</Anchor>

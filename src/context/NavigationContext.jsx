@@ -1,6 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-const VALID_ROUTES = new Set(['/', '/about', '/contact', '/login', '/signup']);
+const VALID_ROUTES = new Set(['/', '/projects', '/about', '/contact', '/login', '/signup']);
+
+const ROUTE_TITLES = {
+  '/': 'DeepGuard AI · Multimodal AI Content Detection',
+  '/projects': 'Projects · DeepGuard AI',
+  '/about': 'About Us · DeepGuard AI',
+  '/contact': 'Contact Us · DeepGuard AI',
+  '/login': 'Log in · DeepGuard AI',
+  '/signup': 'Sign up · DeepGuard AI',
+};
 
 function readRouteFromLocation() {
   try {
@@ -21,6 +30,10 @@ export function NavigationProvider({ children }) {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  useEffect(() => {
+    document.title = ROUTE_TITLES[route] || ROUTE_TITLES['/'];
+  }, [route]);
 
   const navigate = useCallback((nextRoute, { scrollTop = true } = {}) => {
     const normalized = VALID_ROUTES.has(nextRoute) ? nextRoute : '/';

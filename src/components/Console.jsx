@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
-import { ScanSearch, Upload, ClipboardPaste, ShieldCheck, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ScanSearch, Upload, ClipboardPaste, ShieldCheck, Loader2, Square } from 'lucide-react';
 import { MODES } from '../content.js';
 import { useApi } from '../context/ApiContext.jsx';
+import { useProjects } from '../context/ProjectsContext.jsx';
+import { useNavigation } from '../context/NavigationContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import DetectionResult from './DetectionResult.jsx';
 
 const SAMPLE = 'In today’s rapidly evolving digital landscape, it is important to note that technology plays a pivotal role in shaping how we communicate, learn and make decisions.';
@@ -13,10 +16,14 @@ async function sha256(file) {
 
 export default function Console({ mode, setMode }) {
   const { analyzeContent, limits } = useApi();
+  const { activeProject, createProject, appendMessage, appendArtifact } = useProjects();
+  const { navigate } = useNavigation();
+  const { notify } = useToast();
 
   const [text, setText] = useState('');
   const [url, setUrl] = useState('');
   const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [progressLog, setProgressLog] = useState([]);
@@ -25,6 +32,16 @@ export default function Console({ mode, setMode }) {
   const [resultHash, setResultHash] = useState(null);
   const latest = useRef(0);
   const abortRef = useRef(null);
+
+  useEffect(() => {
+    if (!file?.raw || file.mode !== mode) {
+      setPreviewUrl(null);
+      return undefined;
+    }
+    const objectUrl = URL.createObjectURL(file.raw);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file?.raw, file?.mode, mode]);
 
   const current = MODES.find((m) => m.id === mode);
   const ready = mode === 'text' ? text.trim() : mode === 'url' ? url.trim() : file?.mode === mode;
@@ -95,12 +112,62 @@ export default function Console({ mode, setMode }) {
       setResult(data);
       setResultTarget(target);
       setResultHash(clientHash);
+      notify(`${current.label} analysis complete`, { tone: 'success' });
     } catch (error) {
       setNote(error instanceof Error ? error.message : 'Analysis failed. Please try again.');
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
       setLoading(false);
     }
+  };
+
+  const handleSaveToProject = () => {
+    if (!result) return;
+    const project = activeProject || createProject({ title: 'Quick Scans', scenario: 'General' });
+    const gend = result.videoForensics?.gend_inference;
+    const gendScore =
+      gend?.status === 'official_preprocessing_and_inference_complete' &&
+      gend?.video_class_probabilities
+        ? Math.round((gend.video_class_probabilities.fake ?? 0) * 100)
+        : null;
+    const score =
+      result.modality === 'url'
+        ? Math.round(result.riskScore ?? 0)
+        : result.modality === 'video'
+          ? gendScore
+          : Math.round((result.ai_probability ?? 0) * 100);
+    const sha = result.videoForensics?.evidence_integrity?.sha256 || resultHash || null;
+
+    appendArtifact(project.id, {
+      name: resultTarget || `${result.modality.toUpperCase()} scan`,
+      modality: result.modality,
+      verdict: result.label,
+      score,
+      confidence: result.confidenceLevel || 'Low',
+      isFlagged:
+        result.modality === 'video'
+          ? gendScore !== null && gendScore >= 50
+          : Boolean(result.is_ai_generated),
+      sha256: sha,
+      processingTimeMs: result.processingTimeMs,
+      result,
+    });
+
+    appendMessage(project.id, {
+      role: 'user',
+      badge: `Imported ${result.modality.toUpperCase()}`,
+      text: resultTarget,
+    });
+
+    appendMessage(project.id, {
+      role: 'assistant',
+      badge: 'Forensic Report',
+      text: `Imported scan result from Home console into "${project.title}".`,
+      scanResults: [{ result, targetLabel: resultTarget, fileHash: sha }],
+    });
+
+    notify(`Saved to "${project.title}"`, { tone: 'success' });
+    navigate('/projects');
   };
 
   const clearResult = () => {
@@ -145,7 +212,7 @@ export default function Console({ mode, setMode }) {
         )}
         {current.accept && mode !== 'text' && (
           <label
-            className="drop"
+            className={`drop ${file?.mode === mode ? 'has-preview' : ''}`.trim()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); if (!loading) pick(e.dataTransfer.files[0]); }}
           >
@@ -158,11 +225,27 @@ export default function Console({ mode, setMode }) {
               onChange={(e) => pick(e.target.files[0])}
             />
             {file?.mode === mode ? (
-              <>
-                <strong>{file.name}</strong>
-                <span>{(file.size / 1048576).toFixed(2)} MB</span>
-                <code>SHA-256 {file.hash}</code>
-              </>
+              <div className="drop-preview-row">
+                {previewUrl && mode === 'image' && (
+                  <img src={previewUrl} alt={file.name} className="media-thumb lg" />
+                )}
+                {previewUrl && mode === 'video' && (
+                  <video src={previewUrl} muted playsInline className="media-thumb lg" />
+                )}
+                <div className="drop-preview-info">
+                  <strong>{file.name}</strong>
+                  <span>{(file.size / 1048576).toFixed(2)} MB</span>
+                  <code>SHA-256 {file.hash}</code>
+                  {previewUrl && mode === 'audio' && (
+                    <audio
+                      src={previewUrl}
+                      controls
+                      className="mini-audio"
+                      onClick={(e) => e.preventDefault()}
+                    />
+                  )}
+                </div>
+              </div>
             ) : (
               <>
                 <Upload size={22} />
@@ -190,13 +273,24 @@ export default function Console({ mode, setMode }) {
           {mode === 'text' && (
             <span className="count">{text.length.toLocaleString()} / {limits.textMaxChars.toLocaleString()}</span>
           )}
-          <button type="button" className="btn primary small" disabled={!ready || loading} onClick={analyze}>
-            {loading ? (
-              <><Loader2 size={16} className="spin" /> Analyzing {current.label}…</>
-            ) : (
-              <><ScanSearch size={16} /> Analyze {current.label}</>
-            )}
-          </button>
+          {loading ? (
+            <div className="console-loading-actions">
+              <button
+                type="button"
+                className="btn ghost small"
+                onClick={() => abortRef.current?.abort()}
+              >
+                <Square size={14} /> Cancel
+              </button>
+              <button type="button" className="btn primary small" disabled>
+                <Loader2 size={16} className="spin" /> Analyzing {current.label}…
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="btn primary small" disabled={!ready} onClick={analyze}>
+              <ScanSearch size={16} /> Analyze {current.label}
+            </button>
+          )}
         </div>
 
         {loading && progressLog.length > 0 && (
@@ -219,6 +313,7 @@ export default function Console({ mode, setMode }) {
           targetLabel={resultTarget}
           fileHash={resultHash}
           onClear={clearResult}
+          onSaveToProject={handleSaveToProject}
         />
       )}
     </>

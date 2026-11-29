@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_ITEMS = [
   { label: 'Home', route: '/' },
+  { label: 'Projects', route: '/projects' },
   { label: 'About Us', route: '/about' },
   { label: 'Contact Us', route: '/contact' },
 ];

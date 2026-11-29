@@ -1,4 +1,17 @@
-import { X, CheckCircle2, AlertTriangle, Info, Clock, Cpu, Fingerprint } from 'lucide-react';
+import { useState } from 'react';
+import {
+  X,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  Clock,
+  Cpu,
+  Fingerprint,
+  Copy,
+  Check,
+  FolderPlus,
+} from 'lucide-react';
+import { useToast } from '../context/ToastContext.jsx';
 
 function pct(value) {
   return `${(Number(value) * 100).toFixed(1)}%`;
@@ -11,7 +24,16 @@ function StatusIcon({ status }) {
   return <Info size={14} className="status-info" />;
 }
 
-export default function DetectionResult({ result, targetLabel, fileHash, onClear }) {
+export default function DetectionResult({
+  result,
+  targetLabel,
+  fileHash,
+  onClear,
+  onSaveToProject,
+}) {
+  const { notify } = useToast();
+  const [copied, setCopied] = useState(false);
+
   if (!result) return null;
 
   const { modality } = result;
@@ -31,6 +53,18 @@ export default function DetectionResult({ result, targetLabel, fileHash, onClear
         : Math.round((result.ai_probability ?? 0) * 100);
 
   const hashValue = video?.evidence_integrity?.sha256 || fileHash || null;
+
+  const copyHash = async () => {
+    if (!hashValue) return;
+    try {
+      await navigator.clipboard.writeText(hashValue);
+      setCopied(true);
+      notify('SHA-256 fingerprint copied', { tone: 'success' });
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      notify('Could not copy to clipboard', { tone: 'error' });
+    }
+  };
 
   const breakdown =
     modality === 'image' && result.imageProbabilities
@@ -56,7 +90,7 @@ export default function DetectionResult({ result, targetLabel, fileHash, onClear
             : null;
 
   return (
-    <div className="result frame" role="region" aria-label="Detection result">
+    <div className="result frame animate-in" role="region" aria-label="Detection result">
       <header className="result-head">
         <div>
           <h3>{targetLabel || `${modality.toUpperCase()} scan`}</h3>
@@ -66,22 +100,42 @@ export default function DetectionResult({ result, targetLabel, fileHash, onClear
             {gend?.model_id && <span><Cpu size={13} /> {gend.model_id}</span>}
           </div>
         </div>
-        <button type="button" className="btn ghost small" onClick={onClear} aria-label="Clear result">
-          <X size={15} /> Clear
-        </button>
+        {(onSaveToProject || onClear) && (
+          <div className="result-head-actions">
+            {onSaveToProject && (
+              <button type="button" className="btn ghost small" onClick={onSaveToProject}>
+                <FolderPlus size={15} /> Save to Project
+              </button>
+            )}
+            {onClear && (
+              <button type="button" className="btn ghost small" onClick={onClear} aria-label="Clear result">
+                <X size={15} /> Clear
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       {hashValue && (
         <div className="result-hash">
           <Fingerprint size={14} />
           <code>SHA-256 {hashValue}</code>
+          <button
+            type="button"
+            className="copy-inline-btn"
+            onClick={copyHash}
+            title="Copy SHA-256 hash"
+            aria-label="Copy SHA-256 hash"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+          </button>
         </div>
       )}
 
       <div className="verdict">
         {gaugeScore !== null ? (
           <div
-            className="gauge"
+            className="gauge animate-gauge"
             style={{ '--p': gaugeScore }}
             role="img"
             aria-label={`${modality === 'url' ? 'Risk score' : 'AI likelihood'} ${gaugeScore} percent`}
@@ -121,7 +175,10 @@ export default function DetectionResult({ result, targetLabel, fileHash, onClear
                 <code>{pct(item.value)}</code>
               </div>
               <div className="prob-track">
-                <i className={item.hot ? 'hot' : ''} style={{ width: `${Math.min(100, Math.max(0, item.value * 100))}%` }} />
+                <i
+                  className={`animate-bar ${item.hot ? 'hot' : ''}`.trim()}
+                  style={{ width: `${Math.min(100, Math.max(0, item.value * 100))}%` }}
+                />
               </div>
             </div>
           ))}

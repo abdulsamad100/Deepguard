@@ -12,6 +12,7 @@ import {
   checkBackendHealth,
   loginViaApi,
   sendContactMessage,
+  sendProjectChat,
   signupViaApi,
 } from '../services/apiClient.js';
 import { analyzeContent, LIMITS, validateInput } from '../services/detectorApi.js';
@@ -33,6 +34,7 @@ export function ApiProvider({ children }) {
       analyzeContent,
       checkHealth: checkBackendHealth,
       sendContactMessage,
+      sendProjectChat,
       loginViaApi,
       signupViaApi,
     }),

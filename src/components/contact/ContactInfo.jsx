@@ -1,10 +1,12 @@
 import { Mail, Clock, ShieldAlert, Building2 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useApi } from '../../context/ApiContext.jsx';
+import { useScrollReveal, handleCardPointerMove } from '../../hooks/useScrollMotion.js';
 
 export default function ContactInfo() {
   const { colors } = useTheme();
   const { contactEmail } = useApi();
+  const { ref, visible } = useScrollReveal({ threshold: 0.1 });
 
   const channels = [
     {
@@ -34,10 +36,15 @@ export default function ContactInfo() {
   ];
 
   return (
-    <aside className="contact-info">
+    <aside ref={ref} className="contact-info">
       <div className="contact-cards">
-        {channels.map(({ icon: Icon, title, detail, meta }) => (
-          <article key={title} className="contact-card frame" style={{ background: colors.panel }}>
+        {channels.map(({ icon: Icon, title, detail, meta }, idx) => (
+          <article
+            key={title}
+            className={`contact-card tech-card frame reveal reveal-slide-right ${visible ? 'in-view' : ''}`.trim()}
+            style={{ background: colors.panel, '--reveal-delay': `${idx * 75}ms` }}
+            onMouseMove={handleCardPointerMove}
+          >
             <span className="icon-box" style={{ borderColor: colors.line, color: colors.cyan }}>
               <Icon size={18} />
             </span>

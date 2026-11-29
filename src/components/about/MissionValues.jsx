@@ -1,5 +1,7 @@
 import { ShieldCheck, FileSearch, Scale, Lock } from 'lucide-react';
+import Reveal from '../Reveal.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
+import { useScrollReveal, handleCardPointerMove } from '../../hooks/useScrollMotion.js';
 
 const VALUES = [
   {
@@ -26,16 +28,22 @@ const VALUES = [
 
 export default function MissionValues() {
   const { colors } = useTheme();
+  const { ref, visible } = useScrollReveal({ threshold: 0.12 });
 
   return (
     <section className="wrap">
-      <div className="head">
+      <Reveal variant="clip" className="head">
         <h2>Principles behind every report</h2>
         <p>Built from the ground up for scrutiny in high-stakes environments.</p>
-      </div>
-      <div className="grid grid-2">
-        {VALUES.map(({ icon: Icon, title, body }) => (
-          <article key={title} className="cell value-card">
+      </Reveal>
+      <div ref={ref} className="grid grid-2">
+        {VALUES.map(({ icon: Icon, title, body }, idx) => (
+          <article
+            key={title}
+            className={`cell tech-card value-card reveal reveal-rise ${visible ? 'in-view' : ''}`.trim()}
+            style={{ '--reveal-delay': `${idx * 85}ms` }}
+            onMouseMove={handleCardPointerMove}
+          >
             <span className="icon-box" style={{ borderColor: colors.line, color: colors.cyan }}>
               <Icon size={20} />
             </span>

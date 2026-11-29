@@ -30,6 +30,7 @@ export const API_ENDPOINTS = {
   login: readEnvUrl(import.meta.env.VITE_LOGIN_API_URL) ?? '',
   signup: readEnvUrl(import.meta.env.VITE_SIGNUP_API_URL) ?? '',
   contact: readEnvUrl(import.meta.env.VITE_CONTACT_API_URL) ?? '',
+  chat: readEnvUrl(import.meta.env.VITE_CHAT_API_URL) ?? '',
 };
 
 const AUTH_API_KEY = readEnv(import.meta.env.VITE_AUTH_API_KEY) ?? MASTER_API_KEY;
@@ -45,6 +46,7 @@ export const API_KEYS = {
   login: AUTH_API_KEY,
   signup: AUTH_API_KEY,
   contact: readEnv(import.meta.env.VITE_CONTACT_API_KEY) ?? MASTER_API_KEY,
+  chat: readEnv(import.meta.env.VITE_CHAT_API_KEY) ?? MASTER_API_KEY,
 };
 
 export const HEALTH_ENDPOINT = API_ENDPOINTS.health;

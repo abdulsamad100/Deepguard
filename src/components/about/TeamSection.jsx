@@ -1,6 +1,8 @@
 import { Cpu, Layers, Shield, Sparkles } from 'lucide-react';
 import Anchor from '../Anchor.jsx';
+import Reveal from '../Reveal.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
+import { useScrollReveal, handleCardPointerMove } from '../../hooks/useScrollMotion.js';
 
 const ROLES = [
   {
@@ -27,16 +29,22 @@ const ROLES = [
 
 export default function TeamSection() {
   const { colors } = useTheme();
+  const { ref, visible } = useScrollReveal({ threshold: 0.12 });
 
   return (
     <section className="wrap">
-      <div className="head">
+      <Reveal variant="clip" className="head">
         <h2>The team & disciplines</h2>
         <p>Developed as a Final Year Project uniting machine learning, digital forensics, and web engineering.</p>
-      </div>
-      <div className="grid grid-2">
-        {ROLES.map(({ icon: Icon, role, detail }) => (
-          <article key={role} className="cell value-card">
+      </Reveal>
+      <div ref={ref} className="grid grid-2">
+        {ROLES.map(({ icon: Icon, role, detail }, idx) => (
+          <article
+            key={role}
+            className={`cell tech-card value-card reveal reveal-rise ${visible ? 'in-view' : ''}`.trim()}
+            style={{ '--reveal-delay': `${idx * 85}ms` }}
+            onMouseMove={handleCardPointerMove}
+          >
             <span className="icon-box" style={{ borderColor: colors.line, color: colors.cyan }}>
               <Icon size={20} />
             </span>
@@ -45,13 +53,15 @@ export default function TeamSection() {
           </article>
         ))}
       </div>
-      <div className="about-cta frame" style={{ background: colors.panel }}>
-        <div>
-          <h3>Want to pilot DeepGuard in your organization?</h3>
-          <p className="muted">Reach out for institutional access, API integration details, or academic collaboration.</p>
+      <Reveal variant="scan" delay={120} className="scan-shell">
+        <div className="about-cta frame" style={{ background: colors.panel }}>
+          <div>
+            <h3>Want to pilot DeepGuard in your organization?</h3>
+            <p className="muted">Reach out for institutional access, API integration details, or academic collaboration.</p>
+          </div>
+          <Anchor route="/contact" className="btn primary">Contact Us</Anchor>
         </div>
-        <Anchor route="/contact" className="btn primary">Contact Us</Anchor>
-      </div>
+      </Reveal>
     </section>
   );
 }

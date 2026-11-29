@@ -5,20 +5,21 @@ import HowItWorks from '../components/HowItWorks.jsx';
 import Sectors from '../components/Sectors.jsx';
 import Faq from '../components/Faq.jsx';
 import Cta from '../components/Cta.jsx';
+import ScrollHatch from '../components/ScrollHatch.jsx';
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <div className="hatch" />
+      <ScrollHatch />
       <Detectors />
-      <div className="hatch" />
+      <ScrollHatch />
       <ReportSection />
-      <div className="hatch" />
+      <ScrollHatch />
       <HowItWorks />
-      <div className="hatch" />
+      <ScrollHatch />
       <Sectors />
-      <div className="hatch" />
+      <ScrollHatch />
       <Faq />
       <Cta />
     </>
