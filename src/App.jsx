@@ -2,6 +2,7 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ToastViewport from './components/ToastViewport.jsx';
 import ScrollProgressBar from './components/ScrollProgressBar.jsx';
+import TechCursor from './components/TechCursor.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProjectsPage from './pages/ProjectsPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
@@ -38,6 +39,7 @@ function AppShell() {
       </main>
       {!isWorkspace && <Footer />}
       <ToastViewport />
+      <TechCursor />
     </div>
   );
 }

@@ -59,7 +59,7 @@
 
 html {
   scroll-behavior: smooth;
-  cursor: url(images/custom-cursor.svg) 8 8, auto;
+  cursor: url(images/custom-cursor.svg) 3 3, auto;
 }
 
 body {
@@ -3625,4 +3625,206 @@ footer {
   pointer-events: none;
   z-index: 0;
   mask-image: radial-gradient(ellipse 75% 70% at 50% 42%, #000, transparent 85%);
+}
+
+
+/* ==========================================================================
+   Forensic-Tech Cursor Suite & Live HUD Reticle
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  a,
+  button,
+  summary,
+  select,
+  [role="button"],
+  label.drop,
+  .checkbox-field,
+  .checkbox-field input,
+  .project-item,
+  .starter-card {
+    cursor: url(images/cursor-pointer.svg) 12 12, pointer;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  textarea {
+    cursor: url(images/cursor-text.svg) 12 12, text;
+  }
+
+  .interactive-signal,
+  .viz {
+    cursor: url(images/cursor-crosshair.svg) 12 12, crosshair;
+  }
+
+  button:disabled,
+  input:disabled,
+  textarea:disabled,
+  select:disabled,
+  [aria-disabled="true"],
+  .btn.primary:disabled,
+  .dots-item:disabled,
+  .composer-send-btn:disabled {
+    cursor: url(images/cursor-disabled.svg) 12 12, not-allowed;
+  }
+}
+
+.tech-cursor-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    opacity .2s ease,
+    width .22s var(--ease-tech),
+    height .22s var(--ease-tech),
+    margin .22s var(--ease-tech);
+}
+
+.tech-cursor-hud[data-visible="true"] {
+  opacity: .55;
+}
+
+.tech-cursor-hud i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: var(--cyan);
+  border-style: solid;
+  border-width: 0;
+  transition:
+    border-color .18s ease,
+    width .22s var(--ease-tech),
+    height .22s var(--ease-tech),
+    transform .22s var(--ease-tech);
+}
+
+.tech-cursor-hud .hud-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.tech-cursor-hud .hud-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.tech-cursor-hud .hud-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.tech-cursor-hud .hud-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+/* Interactive target lock-on */
+.tech-cursor-hud[data-mode="pointer"][data-visible="true"] {
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  opacity: .9;
+}
+
+.tech-cursor-hud[data-mode="pointer"] i {
+  width: 9px;
+  height: 9px;
+}
+
+/* Forensic scan inspection mode */
+.tech-cursor-hud[data-mode="scan"][data-visible="true"] {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  opacity: .88;
+}
+
+.tech-cursor-hud[data-mode="scan"] i {
+  width: 10px;
+  height: 10px;
+  border-color: var(--indigo);
+}
+
+/* Slim unobtrusive text mode */
+.tech-cursor-hud[data-mode="text"][data-visible="true"] {
+  width: 16px;
+  height: 28px;
+  margin-left: -8px;
+  margin-top: -14px;
+  opacity: .35;
+}
+
+/* Disabled / restricted mode */
+.tech-cursor-hud[data-mode="disabled"][data-visible="true"] {
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  opacity: .75;
+}
+
+.tech-cursor-hud[data-mode="disabled"] i {
+  border-color: var(--danger);
+}
+
+/* Click compression feedback */
+.tech-cursor-hud[data-down="true"] i {
+  transform: scale(0.75);
+}
+
+/* Crisp cyan radar ripple on click */
+.tech-cursor-pulse {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cyan);
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+@keyframes cursorRadarPulse {
+  0% {
+    opacity: .75;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.tech-cursor-pulse.active {
+  animation: cursorRadarPulse .36s var(--ease-tech) forwards;
+}
+
+@media (hover: none), (pointer: coarse), print {
+  .tech-cursor-hud,
+  .tech-cursor-pulse {
+    display: none !important;
+  }
 }
