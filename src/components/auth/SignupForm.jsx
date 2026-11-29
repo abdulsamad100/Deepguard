@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, Loader2 } from 'lucide-react';
 import Anchor from '../Anchor.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNavigation } from '../../context/NavigationContext.jsx';
@@ -36,12 +36,14 @@ export default function SignupForm() {
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const strength = getPasswordStrength(password);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
     if (name.trim().length < 2) return setError('Please enter your full name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -57,11 +59,14 @@ export default function SignupForm() {
       return setError('Please acknowledge that detection reports are probabilistic estimates.');
     }
 
+    setSubmitting(true);
     try {
-      signup({ name, email, organization, password });
+      await signup({ name, email, organization, password });
       navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -77,6 +82,7 @@ export default function SignupForm() {
         <input
           type="text"
           autoComplete="name"
+          disabled={submitting}
           value={name}
           onChange={(e) => { setName(e.target.value); setError(''); }}
           placeholder="Jordan Taylor"
@@ -90,6 +96,7 @@ export default function SignupForm() {
           <input
             type="email"
             autoComplete="email"
+            disabled={submitting}
             value={email}
             onChange={(e) => { setEmail(e.target.value); setError(''); }}
             placeholder="jordan@institution.org"
@@ -98,7 +105,7 @@ export default function SignupForm() {
         </label>
         <label className="field">
           <span>Role / Sector</span>
-          <select value={organization} onChange={(e) => setOrganization(e.target.value)}>
+          <select value={organization} disabled={submitting} onChange={(e) => setOrganization(e.target.value)}>
             {ORG_TYPES.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
@@ -112,6 +119,7 @@ export default function SignupForm() {
           <input
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
+            disabled={submitting}
             value={password}
             onChange={(e) => { setPassword(e.target.value); setError(''); }}
             placeholder="At least 8 characters"
@@ -153,6 +161,7 @@ export default function SignupForm() {
         <input
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
+          disabled={submitting}
           value={confirm}
           onChange={(e) => { setConfirm(e.target.value); setError(''); }}
           placeholder="Re-enter your password"
@@ -164,6 +173,7 @@ export default function SignupForm() {
         <input
           type="checkbox"
           checked={agreed}
+          disabled={submitting}
           onChange={(e) => { setAgreed(e.target.checked); setError(''); }}
         />
         <span>I understand that DeepGuard results are estimates and should be reviewed by a human.</span>
@@ -171,8 +181,8 @@ export default function SignupForm() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <button type="submit" className="btn primary full">
-        <UserPlus size={16} /> Create account
+      <button type="submit" className="btn primary full" disabled={submitting}>
+        {submitting ? <><Loader2 size={16} className="spin" /> Creating account…</> : <><UserPlus size={16} /> Create account</>}
       </button>
 
       <p className="auth-switch muted">

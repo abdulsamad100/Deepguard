@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Loader2 } from 'lucide-react';
 import Anchor from '../Anchor.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNavigation } from '../../context/NavigationContext.jsx';
@@ -14,10 +14,12 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return setError('Please enter a valid email address.');
@@ -26,11 +28,14 @@ export default function LoginForm() {
       return setError('Password must be at least 6 characters.');
     }
 
+    setSubmitting(true);
     try {
-      login({ email, password, remember });
+      await login({ email, password, remember });
       navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to log in.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -46,6 +51,7 @@ export default function LoginForm() {
         <input
           type="email"
           autoComplete="email"
+          disabled={submitting}
           value={email}
           onChange={(e) => { setEmail(e.target.value); setError(''); }}
           placeholder="you@institution.org"
@@ -59,6 +65,7 @@ export default function LoginForm() {
           <input
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
+            disabled={submitting}
             value={password}
             onChange={(e) => { setPassword(e.target.value); setError(''); }}
             placeholder="Enter your password"
@@ -80,6 +87,7 @@ export default function LoginForm() {
           <input
             type="checkbox"
             checked={remember}
+            disabled={submitting}
             onChange={(e) => setRemember(e.target.checked)}
           />
           <span>Keep me signed in</span>
@@ -91,8 +99,8 @@ export default function LoginForm() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <button type="submit" className="btn primary full">
-        <LogIn size={16} /> Log in
+      <button type="submit" className="btn primary full" disabled={submitting}>
+        {submitting ? <><Loader2 size={16} className="spin" /> Logging in…</> : <><LogIn size={16} /> Log in</>}
       </button>
 
       <p className="auth-switch muted">

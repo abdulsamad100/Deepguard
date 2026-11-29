@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { Menu, X, LogOut, User } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import Anchor from './Anchor.jsx';
 import Brand from './Brand.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import ProfileMenu from './ProfileMenu.jsx';
 import { useNavigation } from '../context/NavigationContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_ITEMS = [
-  { label: 'Detectors', to: 'detectors' },
-  { label: 'How it works', to: 'how' },
+  { label: 'Home', route: '/' },
   { label: 'About Us', route: '/about' },
   { label: 'Contact Us', route: '/contact' },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { route, navigate } = useNavigation();
+  const { route } = useNavigation();
   const { user, isAuthenticated, logout } = useAuth();
 
   const close = () => setOpen(false);
@@ -65,36 +65,7 @@ export default function Navbar() {
 
         <div className="nav-actions">
           <ThemeToggle />
-          {isAuthenticated ? (
-            <>
-              <span className="user-chip" title={user.email}>
-                <User size={14} /> {user.name}
-              </span>
-              <button
-                type="button"
-                className="btn ghost small"
-                onClick={() => {
-                  logout();
-                  navigate('/');
-                }}
-              >
-                <LogOut size={15} /> Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Anchor
-                route="/login"
-                className={`btn ghost small ${route === '/login' ? 'active-btn' : ''}`.trim()}
-                onClick={close}
-              >
-                Log in
-              </Anchor>
-              <Anchor route="/signup" className="btn light small" onClick={close}>
-                Sign up
-              </Anchor>
-            </>
-          )}
+          <ProfileMenu onSelect={close} />
         </div>
 
         <button className="menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ScanSearch, Upload, ClipboardPaste, ShieldCheck, Loader2 } from 'lucide-react';
 import { MODES } from '../content.js';
-import { analyzeContent, LIMITS } from '../services/detectorApi.js';
+import { useApi } from '../context/ApiContext.jsx';
 import DetectionResult from './DetectionResult.jsx';
 
 const SAMPLE = 'In today’s rapidly evolving digital landscape, it is important to note that technology plays a pivotal role in shaping how we communicate, learn and make decisions.';
@@ -12,6 +12,8 @@ async function sha256(file) {
 }
 
 export default function Console({ mode, setMode }) {
+  const { analyzeContent, limits } = useApi();
+
   const [text, setText] = useState('');
   const [url, setUrl] = useState('');
   const [file, setFile] = useState(null);
@@ -121,7 +123,7 @@ export default function Console({ mode, setMode }) {
         {mode === 'text' && (
           <textarea
             aria-label="Text to analyze"
-            maxLength={LIMITS.textMaxChars}
+            maxLength={limits.textMaxChars}
             disabled={loading}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -186,7 +188,7 @@ export default function Console({ mode, setMode }) {
             <span className="muted"><ShieldCheck size={15} /> {mode === 'url' ? 'Public pages only' : 'One file per scan'}</span>
           )}
           {mode === 'text' && (
-            <span className="count">{text.length.toLocaleString()} / {LIMITS.textMaxChars.toLocaleString()}</span>
+            <span className="count">{text.length.toLocaleString()} / {limits.textMaxChars.toLocaleString()}</span>
           )}
           <button type="button" className="btn primary small" disabled={!ready || loading} onClick={analyze}>
             {loading ? (

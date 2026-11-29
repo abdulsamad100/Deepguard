@@ -1,4 +1,5 @@
 import { API_ENDPOINTS, isLiveEndpointConfigured } from '../config/api.js';
+import { apiFetch } from './apiClient.js';
 
 export const LIMITS = {
   textMaxChars: 20000,
@@ -39,27 +40,6 @@ function validateApiResponse(payload) {
         : 'Human / Authentic';
 
   return { ai_probability: aiProbability, is_ai_generated: isAiGenerated, label };
-}
-
-async function readApiError(response) {
-  let detail = `HTTP ${response.status} ${response.statusText}`.trim();
-  try {
-    const rawText = await response.text();
-    if (!rawText) return detail;
-    try {
-      const body = JSON.parse(rawText);
-      if (typeof body.detail === 'string') detail = body.detail;
-      else if (Array.isArray(body.detail) && body.detail[0]?.msg) detail = body.detail[0].msg;
-      else if (body.detail?.message) detail = body.detail.message;
-      else detail = body.error || body.message || detail;
-    } catch {
-      const trimmed = rawText.trim();
-      if (trimmed) detail = trimmed.slice(0, 240);
-    }
-  } catch {
-    // Keep HTTP status fallback.
-  }
-  return detail;
 }
 
 async function readVideoProgressStream(response, onProgress) {
@@ -170,49 +150,23 @@ export async function analyzeContent({ modality, text, file, onProgress, signal 
 
   if (!isLiveEndpointConfigured(modality)) {
     throw new Error(
-      `No live ${modality.toUpperCase()} API URL is configured. Set VITE_${modality.toUpperCase()}_API_URL in .env.`
+      `No live ${modality.toUpperCase()} API URL is configured. Set VITE_API_BASE_URL or VITE_${modality.toUpperCase()}_API_URL in .env.`
     );
   }
 
   const startedAt = performance.now();
-  const endpoint = API_ENDPOINTS[modality];
   let response;
 
-  try {
-    if (modality === 'text') {
-      response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.trim() }),
-        signal,
-      });
-    } else if (modality === 'url') {
-      response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: text.trim() }),
-        signal,
-      });
-    } else {
-      const formData = new FormData();
-      formData.append('file', file);
-      const targetEndpoint = modality === 'video' ? buildVideoStreamUrl(endpoint) : endpoint;
-      response = await fetch(targetEndpoint, {
-        method: 'POST',
-        body: formData,
-        signal,
-      });
-    }
-  } catch (error) {
-    if (error?.name === 'AbortError') {
-      throw new Error('Analysis cancelled.');
-    }
-    const message = error instanceof Error ? error.message : 'Network error while reaching the detection API.';
-    throw new Error(`Connection failed: ${message}`);
-  }
-
-  if (!response.ok) {
-    throw new Error(`Detection endpoint returned an error: ${await readApiError(response)}`);
+  if (modality === 'text') {
+    response = await apiFetch('text', { method: 'POST', json: { text: text.trim() }, signal });
+  } else if (modality === 'url') {
+    response = await apiFetch('url', { method: 'POST', json: { url: text.trim() }, signal });
+  } else {
+    const formData = new FormData();
+    formData.append('file', file);
+    const targetUrl =
+      modality === 'video' ? buildVideoStreamUrl(API_ENDPOINTS.video) : API_ENDPOINTS[modality];
+    response = await apiFetch(modality, { url: targetUrl, method: 'POST', body: formData, signal });
   }
 
   const payload =

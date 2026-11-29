@@ -5,6 +5,7 @@ import AboutPage from './pages/AboutPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import { ApiProvider } from './context/ApiContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { NavigationProvider, useNavigation } from './context/NavigationContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -34,12 +35,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <NavigationProvider>
-        <AuthProvider>
-          <AppShell />
-        </AuthProvider>
-      </NavigationProvider>
-    </ThemeProvider>
+    <ApiProvider>
+      <ThemeProvider>
+        <NavigationProvider>
+          <AuthProvider>
+            <AppShell />
+          </AuthProvider>
+        </NavigationProvider>
+      </ThemeProvider>
+    </ApiProvider>
   );
 }
