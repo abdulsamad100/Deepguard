@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   PanelLeft,
+  PanelLeftOpen,
   MessageSquare,
   FileText,
   MoreVertical,
@@ -19,6 +20,8 @@ export default function ProjectHeader({
   activeView,
   onChangeView,
   onOpenSidebar,
+  sidebarCollapsed,
+  onExpandSidebar,
   onGenerateReport,
   onDownloadJson,
   busy,
@@ -58,6 +61,17 @@ export default function ProjectHeader({
         >
           <PanelLeft size={17} />
         </button>
+        {sidebarCollapsed && (
+          <button
+            type="button"
+            className="hdr-icon-btn desktop-expand-btn"
+            onClick={onExpandSidebar}
+            aria-label="Expand projects list"
+            title="Show projects list"
+          >
+            <PanelLeftOpen size={17} />
+          </button>
+        )}
         <div className="project-title-block">
           <h1>{project.title}</h1>
           <span className="scenario-tag">{project.scenario}</span>

@@ -1837,6 +1837,7 @@ footer {
   gap: 12px;
   padding: 14px 16px;
   border-right: 1px solid var(--line);
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -2857,41 +2858,44 @@ footer {
   animation: barGrow .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-/* Collapsible Project Window (list stays fixed at 280px) */
+/* Collapsible Project List Sidebar (desktop > 960px) */
 .sidebar-brand-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.workspace-collapsed-stage {
+.desktop-collapse-btn,
+.desktop-expand-btn {
   display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--bg);
 }
 
-.collapsed-stage-card {
-  max-width: 360px;
-  padding: 28px 32px;
-  background: var(--panel);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
+@media (min-width: 961px) {
+  .projects-shell {
+    transition: grid-template-columns .22s ease;
+  }
 
-.collapsed-stage-card .chat-empty-emblem {
-  color: var(--cyan);
-}
+  .projects-shell.sidebar-collapsed {
+    grid-template-columns: 0px minmax(0, 1fr);
+  }
 
-.desktop-collapse-btn {
-  display: grid;
+  .project-sidebar {
+    transition: opacity .18s ease, visibility .18s ease, border-color .18s ease;
+  }
+
+  .projects-shell.sidebar-collapsed .project-sidebar {
+    padding-left: 0;
+    padding-right: 0;
+    border-right-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 @media (max-width: 960px) {
-  .desktop-collapse-btn {
+  .desktop-collapse-btn,
+  .desktop-expand-btn {
     display: none;
   }
 }

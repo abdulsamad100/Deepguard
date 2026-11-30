@@ -9,8 +9,7 @@ import {
   Check,
   X,
   Home,
-  PanelRightClose,
-  PanelRightOpen,
+  PanelLeftClose,
 } from 'lucide-react';
 import Brand from '../Brand.jsx';
 import Anchor from '../Anchor.jsx';
@@ -21,9 +20,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 export default function ProjectSidebar({
   mobileOpen,
   onCloseMobile,
-  workspaceCollapsed,
-  onToggleWorkspace,
-  onExpandWorkspace,
+  onCollapseSidebar,
 }) {
   const {
     projects,
@@ -80,7 +77,6 @@ export default function ProjectSidebar({
     setNewTitle('');
     setNewScenario(scenarios[0]);
     setCreating(false);
-    onExpandWorkspace?.();
     onCloseMobile?.();
   };
 
@@ -120,11 +116,11 @@ export default function ProjectSidebar({
           <button
             type="button"
             className="hdr-icon-btn desktop-collapse-btn"
-            onClick={onToggleWorkspace}
-            aria-label={workspaceCollapsed ? 'Open project window' : 'Collapse project window'}
-            title={workspaceCollapsed ? 'Open project window' : 'Collapse project window'}
+            onClick={onCollapseSidebar}
+            aria-label="Collapse projects list"
+            title="Collapse projects list"
           >
-            {workspaceCollapsed ? <PanelRightOpen size={17} /> : <PanelRightClose size={17} />}
+            <PanelLeftClose size={17} />
           </button>
           <button
             type="button"
@@ -201,7 +197,6 @@ export default function ProjectSidebar({
                 onClick={() => {
                   setMenuId(null);
                   selectProject(project.id);
-                  onExpandWorkspace?.();
                   onCloseMobile?.();
                 }}
                 onKeyDown={(e) => {
@@ -209,7 +204,6 @@ export default function ProjectSidebar({
                     e.preventDefault();
                     setMenuId(null);
                     selectProject(project.id);
-                    onExpandWorkspace?.();
                     onCloseMobile?.();
                   }
                 }}

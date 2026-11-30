@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Upload, PanelRightOpen, Shield } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import ProjectSidebar from '../components/projects/ProjectSidebar.jsx';
 import ProjectHeader from '../components/projects/ProjectHeader.jsx';
 import ProjectChatThread from '../components/projects/ProjectChatThread.jsx';
@@ -64,7 +64,7 @@ export default function ProjectsPage() {
 
   const [activeView, setActiveView] = useState('chat');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [workspaceCollapsed, setWorkspaceCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [composerMode, setComposerMode] = useState('chat');
   const [input, setInput] = useState('');
   const [attachments, setAttachments] = useState([]);
@@ -408,7 +408,7 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className={`projects-shell ${workspaceCollapsed ? 'workspace-collapsed' : ''}`.trim()}>
+    <div className={`projects-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`.trim()}>
       {sidebarOpen && (
         <div
           className="sidebar-backdrop"
@@ -420,116 +420,97 @@ export default function ProjectsPage() {
       <ProjectSidebar
         mobileOpen={sidebarOpen}
         onCloseMobile={() => setSidebarOpen(false)}
-        workspaceCollapsed={workspaceCollapsed}
-        onToggleWorkspace={() => setWorkspaceCollapsed((prev) => !prev)}
-        onExpandWorkspace={() => setWorkspaceCollapsed(false)}
+        onCollapseSidebar={() => setSidebarCollapsed(true)}
       />
 
-      {workspaceCollapsed ? (
-        <section className="workspace-collapsed-stage" aria-label="Collapsed project window">
-          <div className="collapsed-stage-card frame animate-in">
-            <div className="chat-empty-emblem">
-              <Shield size={24} />
+      <section
+        className={`project-workspace ${dragging ? 'dragging' : ''}`.trim()}
+        aria-label="Active project workspace"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!dragging) setDragging(true);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) setDragging(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!busy && e.dataTransfer.files?.length) {
+            handleAddFiles(Array.from(e.dataTransfer.files));
+          }
+        }}
+      >
+        {dragging && (
+          <div className="drop-overlay" aria-hidden="true">
+            <div className="drop-overlay-card frame">
+              <Upload size={28} />
+              <strong>Drop files to attach to {activeProject?.title}</strong>
+              <span className="muted">Supports images, audio, video, and text documents</span>
             </div>
-            <h3>{activeProject?.title || 'Project closed'}</h3>
-            <p className="muted">Select any project from the left list or reopen this project window.</p>
-            <button
-              type="button"
-              className="btn primary small"
-              onClick={() => setWorkspaceCollapsed(false)}
-            >
-              <PanelRightOpen size={15} /> Open project window
-            </button>
           </div>
-        </section>
-      ) : (
-        <section
-          className={`project-workspace ${dragging ? 'dragging' : ''}`.trim()}
-          aria-label="Active project workspace"
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!dragging) setDragging(true);
-          }}
-          onDragLeave={(e) => {
-            if (e.currentTarget === e.target) setDragging(false);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            if (!busy && e.dataTransfer.files?.length) {
-              handleAddFiles(Array.from(e.dataTransfer.files));
-            }
-          }}
-        >
-          {dragging && (
-            <div className="drop-overlay" aria-hidden="true">
-              <div className="drop-overlay-card frame">
-                <Upload size={28} />
-                <strong>Drop files to attach to {activeProject?.title}</strong>
-                <span className="muted">Supports images, audio, video, and text documents</span>
-              </div>
-            </div>
-          )}
+        )}
 
-          <ProjectHeader
+        <ProjectHeader
+          project={activeProject}
+          activeView={activeView}
+          onChangeView={setActiveView}
+          onOpenSidebar={() => setSidebarOpen(true)}
+          sidebarCollapsed={sidebarCollapsed}
+          onExpandSidebar={() => setSidebarCollapsed(false)}
+          onGenerateReport={() =>
+            runDirectAction({
+              mode: 'chat',
+              text: 'Generate a comprehensive forensic summary report for all uploaded evidence in this project.',
+            })
+          }
+          onDownloadJson={handleDownloadJson}
+          busy={busy}
+        />
+
+        {activeView === 'chat' ? (
+          <>
+            <ProjectChatThread
+              project={activeProject}
+              sessionPreviews={sessionPreviews}
+              busy={busy}
+              statusLabel={statusLabel}
+              progressLog={progressLog}
+              onStarterAction={handleStarterAction}
+              onRetryMessage={handleRetryMessage}
+              onDeleteMessage={handleDeleteMessage}
+            />
+            <ProjectComposer
+              input={input}
+              onInputChange={(val) => {
+                setInput(val);
+                if (composerError) setComposerError('');
+              }}
+              composerMode={composerMode}
+              onModeChange={setComposerMode}
+              attachments={attachments}
+              onAddFiles={handleAddFiles}
+              onRemoveAttachment={handleRemoveAttachment}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+              busy={busy}
+              error={composerError}
+              fileInputRef={fileInputRef}
+            />
+          </>
+        ) : (
+          <ProjectReportPanel
             project={activeProject}
-            activeView={activeView}
-            onChangeView={setActiveView}
-            onOpenSidebar={() => setSidebarOpen(true)}
-            onGenerateReport={() =>
+            onDownloadJson={handleDownloadJson}
+            onPostSummaryToChat={() =>
               runDirectAction({
                 mode: 'chat',
                 text: 'Generate a comprehensive forensic summary report for all uploaded evidence in this project.',
               })
             }
-            onDownloadJson={handleDownloadJson}
-            busy={busy}
           />
-
-          {activeView === 'chat' ? (
-            <>
-              <ProjectChatThread
-                project={activeProject}
-                sessionPreviews={sessionPreviews}
-                busy={busy}
-                statusLabel={statusLabel}
-                progressLog={progressLog}
-                onStarterAction={handleStarterAction}
-                onRetryMessage={handleRetryMessage}
-                onDeleteMessage={handleDeleteMessage}
-              />
-              <ProjectComposer
-                input={input}
-                onInputChange={(val) => {
-                  setInput(val);
-                  if (composerError) setComposerError('');
-                }}
-                composerMode={composerMode}
-                onModeChange={setComposerMode}
-                attachments={attachments}
-                onAddFiles={handleAddFiles}
-                onRemoveAttachment={handleRemoveAttachment}
-                onSubmit={handleSubmit}
-                onCancel={handleCancel}
-                busy={busy}
-                error={composerError}
-                fileInputRef={fileInputRef}
-              />
-            </>
-          ) : (
-            <ProjectReportPanel
-              project={activeProject}
-              onDownloadJson={handleDownloadJson}
-              onPostSummaryToChat={() =>
-                runDirectAction({
-                  mode: 'chat',
-                  text: 'Generate a comprehensive forensic summary report for all uploaded evidence in this project.',
-                })
-              }
-            />
-          )}
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 }
